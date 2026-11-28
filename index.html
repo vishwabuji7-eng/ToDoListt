@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>To Do List</title>
+</head>
+
+<body>
+
+    <h2>My To Do List</h2>
+
+    <input
+        type="text"
+        id="task"
+        placeholder="Enter Task"
+    >
+
+    <button onclick="addTask()">Add</button>
+
+    <ul id="list"></ul>
+
+    <script>
+
+        const API = "http://localhost:5000/tasks";
+
+        // SHOW TASK
+        async function showTask() {
+
+            const response = await fetch(API);
+            const tasks = await response.json();
+
+            let list = document.getElementById("list");
+
+            list.innerHTML = "";
+
+            tasks.forEach((task, i) => {
+
+                let li = document.createElement("li");
+
+                li.textContent = task + " ";
+
+                let edit = document.createElement("button");
+
+                edit.textContent = "Edit";
+
+                edit.onclick = () => editTask(i);
+
+                let del = document.createElement("button");
+
+                del.textContent = "Delete";
+
+                del.onclick = () => deleteTask(i);
+
+                li.append(edit, del);
+
+                list.appendChild(li);
+
+            });
+
+        }
+
+        // ADD TASK
+        async function addTask() {
+
+            let task = document.getElementById("task").value;
+
+            if (!task.trim()) return;
+
+            await fetch(API, {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({ task })
+
+            });
+
+            document.getElementById("task").value = "";
+
+            showTask();
+
+        }
+
+        // EDIT TASK
+        async function editTask(id) {
+
+            let newTask = prompt("Enter New Task");
+
+            if (newTask === null || !newTask.trim()) return;
+
+            await fetch(API + "/" + id, {
+
+                method: "PUT",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({ task: newTask })
+
+            });
+
+            showTask();
+
+        }
+
+        // DELETE TASK
+        async function deleteTask(id) {
+
+            await fetch(API + "/" + id, {
+
+                method: "DELETE"
+
+            });
+
+            showTask();
+
+        }
+
+        // LOAD TASKS
+        showTask();
+
+    </script>
+
+</body>
+</html>
